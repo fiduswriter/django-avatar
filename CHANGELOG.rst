@@ -12,6 +12,7 @@ Changelog
     * Relicensing: django-avatar is now licensed under the LGPL version 3 or later (LGPL-3.0-or-later). Code first contributed under the original BSD-4-Clause license (up to version 9.0.1) remains available under those terms; see ``LICENSE.txt``.
     * The project moved from Jazzband to https://github.com/fiduswriter/django-avatar; all remaining references to the old home were removed.
     * New contribution policy for AI-assisted pull requests (see ``CONTRIBUTING.md``).
+    * Fixed: ``LibRAvatarProvider`` never performed the federated Libravatar SRV lookup: the SRV name was built by concatenating a string with the bytes domain, raising ``TypeError`` that was swallowed by the fallback handler, so the central Libravatar CDN was always used.
 
 * 9.0.0
     * Fix files not closed in `create_thumbnail`
