@@ -1,9 +1,12 @@
+import hashlib
 import math
 import os.path
 import sys
 from pathlib import Path
 from shutil import rmtree
+from types import SimpleNamespace
 from unittest import skipIf
+from unittest.mock import patch
 
 from django.contrib.admin.sites import AdminSite
 from django.contrib.contenttypes.models import ContentType
@@ -795,6 +798,22 @@ class LinkAvatarProviderTests(TestCase):
     def test_gravatar_and_libravatar_return_none_without_email_field(self):
         self.assertIsNone(GravatarAvatarProvider.get_avatar_url(self.site, 80))
         self.assertIsNone(LibRAvatarProvider.get_avatar_url(self.site, 80))
+
+
+    def test_libravatar_uses_federated_srv_host(self):
+        user = get_user_model().objects.create_user(
+            "librauser", "User@Example.com", "password"
+        )
+        answer = SimpleNamespace(target="avatars.example.com.", port=443)
+        with patch(
+            "avatar.providers.dns.resolver.resolve", return_value=[answer]
+        ) as resolve:
+            url = LibRAvatarProvider.get_avatar_url(user, 80)
+        resolve.assert_called_once_with("_avatars._tcp.example.com", "SRV")
+        expected_hash = hashlib.md5(b"user@example.com").hexdigest()
+        self.assertEqual(
+            url, f"https://avatars.example.com/avatar/{expected_hash}/?s=80"
+        )
 
 
 class AvatarSerializationTests(ObjectAvatarMixin, TestCase):
