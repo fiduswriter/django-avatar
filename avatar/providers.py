@@ -105,10 +105,12 @@ class LibRAvatarProvider:
         email = getattr(obj, settings.AVATAR_GRAVATAR_FIELD, None)
         if email is None:
             return None
-        email = email.encode("utf-8")
+        email = email.strip().lower().encode("utf-8")
         try:
             _, domain = email.split(b"@")
-            answers = dns.resolver.resolve("_avatars._tcp." + domain, "SRV")
+            answers = dns.resolver.resolve(
+                "_avatars._tcp." + domain.decode("utf-8"), "SRV"
+            )
             hostname = re.sub(r"\.$", "", str(answers[0].target))
             # the response returns "example.com." and while http requests are fine with this,
             # https most certainly do not consider "example.com." and "example.com" to be the same.
